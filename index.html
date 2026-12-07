@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ededed" />
+  <meta name="color-scheme" content="light" />
+  <title>The vow</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23000'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ededed;
+      --ink: #000;
+      --muted: rgba(0, 0, 0, 0.54);
+      --sans: "Geist", "GeistSans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --display: ui-rounded, "SF Pro Rounded", Nunito, sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.011em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow: hidden;
+    }
+
+    button, input { font: inherit; color: inherit; }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    p { margin: 0; }
+
+    ::selection {
+      background: rgba(0, 0, 0, 0.14);
+      color: #111;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .stage {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      z-index: 1;
+    }
+
+    .panel.is-on,
+    .panel.is-leaving {
+      visibility: visible;
+    }
+
+    .panel.is-on { z-index: 2; }
+    .panel.is-leaving { z-index: 1; }
+
+    #photo.is-on {
+      z-index: 40;
+      background: var(--bg);
+    }
+
+    .center {
+      height: 100%;
+      overflow: auto;
+      overscroll-behavior: none;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(32px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+    }
+
+    .center::-webkit-scrollbar { display: none; }
+
+    .stack {
+      width: min(100%, 23.5rem);
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .panel.is-on .stack,
+    .panel.is-leaving .stack {
+      opacity: 1;
+      transform: none;
+    }
+
+    #vow .stack { width: min(100%, 24rem); }
+
+    #vow .stack,
+    #photo .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #vow .stack { gap: 32px; }
+
+    #sign .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      width: min(100%, 18rem);
+    }
+
+    #photo .stack { width: min(100%, 18.75rem); }
+
+    .consent {
+      position: relative;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      column-gap: 11px;
+      align-items: start;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .consent input {
+      position: absolute;
+      opacity: 0;
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .mark {
+      width: 22px;
+      height: 22px;
+      margin-top: 0;
+      border-radius: 7px;
+      border: 1.5px solid rgba(0, 0, 0, 0.28);
+      background: rgba(255, 255, 255, 0.86);
+      display: grid;
+      place-items: center;
+      transition:
+        background-color 0.22s var(--ease),
+        border-color 0.22s var(--ease),
+        transform 0.2s var(--ease);
+    }
+
+    .mark svg { display: block; }
+
+    .mark path {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.32s var(--ease) 0.04s;
+    }
+
+    .consent input:checked + .mark {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .consent input:checked + .mark path { stroke-dashoffset: 0; }
+
+    .consent input:focus-visible + .mark {
+      outline: 2px solid #111;
+      outline-offset: 3px;
+    }
+
+    .consent:active .mark { transform: scale(0.94); }
+
+    .vow-text {
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.011em;
+      text-wrap: pretty;
+    }
+
+    .continue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #fff;
+      color: rgba(0, 0, 0, 0.32);
+      border-color: rgba(0, 0, 0, 0.08);
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      cursor: default;
+      transition:
+        background-color 0.35s var(--ease),
+        color 0.35s var(--ease),
+        border-color 0.35s var(--ease),
+        transform 0.2s var(--ease);
+    }
+
+    .continue:not(:disabled) {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+      cursor: pointer;
+    }
+
+    .continue:not(:disabled):active { transform: scale(0.98); }
+
+    .continue:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 4px;
+    }
+
+    .print {
+      color: #161616;
+      line-height: 0;
+      border-radius: 50%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .print img {
+      display: block;
+      width: 164px;
+      height: auto;
+      pointer-events: none;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .print.is-holding img { transform: scale(0.965); }
+
+    .print:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 8px;
+    }
+
+    .hold {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.011em;
+      line-height: 1.3;
+      user-select: none;
+    }
+
+    .seal {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #000;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 30;
+      will-change: transform;
+    }
+
+    .frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 32px;
+      overflow: hidden;
+    }
+
+    .drop {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px dashed rgba(0, 0, 0, 0.34);
+      border-radius: inherit;
+      background: rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+      transition:
+        border-color 0.25s var(--ease),
+        background-color 0.25s var(--ease),
+        opacity 0.4s var(--ease);
+    }
+
+    .drop:hover,
+    .frame.is-drag .drop {
+      border-color: rgba(0, 0, 0, 0.62);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .drop:focus-within {
+      outline: 2px solid #111;
+      outline-offset: 4px;
+    }
+
+    .file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .ph {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: rgba(0, 0, 0, 0.48);
+      font-size: 14.5px;
+      font-weight: 500;
+      letter-spacing: -0.011em;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .ph svg { display: block; }
+
+    .frame img {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .frame.is-filled {
+      background: #fff;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .frame.is-filled img {
+      inset: 7px;
+      width: calc(100% - 14px);
+      height: calc(100% - 14px);
+      border-radius: 25px;
+      opacity: 1;
+      transition: opacity 0.45s var(--ease);
+    }
+
+    .frame.is-filled .drop {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* .change {
+      position: absolute;
+      z-index: 3;
+      top: 16px;
+      right: 16px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s var(--ease) 0.15s, transform 0.2s var(--ease);
+    }
+
+    .frame.is-filled .change {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .change:active { transform: scale(0.97); }
+
+    .change:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 3px;
+    } */
+
+    .count {
+      margin: 22px 0 0;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 2.75rem;
+      letter-spacing: -0.06em;
+      line-height: 1;
+      color: #111;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gallery {
+      width: min(100%, 22rem);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      column-gap: 8px;
+      row-gap: 22px;
+      align-items: center;
+    }
+
+    .slide {
+      grid-column: 2;
+      grid-row: 1;
+      aspect-ratio: 3 / 4;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #fff;
+      padding: 7px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 22px;
+      display: block;
+    }
+
+    .arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      color: #111;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .arrow svg { display: block; }
+
+    .arrow:active { transform: scale(0.96); }
+
+    .arrow:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 3px;
+    }
+
+    .arrow.prev { grid-column: 1; grid-row: 1; }
+    .arrow.next { grid-column: 3; grid-row: 1; }
+
+    .download {
+      grid-column: 1 / -1;
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      background: #000;
+      color: #fff;
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .download:active { transform: scale(0.98); }
+
+    .download:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mark path,
+      .continue,
+      .print img,
+      .drop,
+      .frame.is-filled img {
+        transition: none;
+      }
+    }
+    .download.is-loading {
+      position: relative;
+      color: transparent;
+      pointer-events: none;
+    }
+
+    .download.is-loading::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      margin: -9px 0 0 -9px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr">A vow</h1>
+  <p class="sr" id="status" aria-live="polite"></p>
+
+  <main class="stage">
+    <section class="panel is-on" id="vow" aria-label="The vow">
+      <div class="center">
+        <div class="stack">
+          <label class="consent">
+            <input id="agree" type="checkbox" />
+            <span class="mark" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="15" height="15">
+                <path d="M3.2 8.4 6.5 11.5 12.8 4.7" pathLength="1" />
+              </svg>
+            </span>
+            <span class="vow-text">I agree to be with you until death do us part. Not as a line I repeat and forget, but as the shape of the days after this one. I will choose you in the easy mornings and in the ones that ask more of me. I will keep your name inside the plans I make, tell you the truth without making it sharp, and stay when staying is quiet work. I will be your ally, your witness, and the place you come back to. Wherever I am, there is room for you. This is my vow. I take you, and I do not let go.</span>
+          </label>
+          <button class="continue" id="continue" type="button" disabled>Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="sign" aria-label="Sign the pact" inert>
+      <div class="center">
+        <div class="stack">
+          <button class="print" id="print" type="button" aria-label="Hold to sign the pact">
+            <span id="glyph"><img src="print.svg" alt="" draggable="false" /></span>
+          </button>
+          <p class="hold" id="hold" aria-hidden="true">hold to sign the pact</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="photo" aria-label="Your portrait" inert>
+      <div class="center">
+        <div class="stack">
+          <div class="frame" id="frame">
+            <label class="drop" id="drop">
+              <input class="file" id="file" type="file" accept="image/*" aria-label="Upload your image" />
+              <span class="ph">
+                <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                  <rect x="4.5" y="6.5" width="23" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" />
+                  <circle cx="12" cy="13" r="1.7" fill="currentColor" />
+                  <path d="M7.5 22.5 13 16.2l3.8 3.6 2.7-2.6 4.8 5.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+                </svg>
+                <span id="hint">Upload your image</span>
+              </span>
+            </label>
+            <img id="preview" alt="" draggable="false" />
+            <!-- <button class="change" id="change" type="button">Change</button> -->
+          </div>
+          <p class="count" id="count" hidden>5</p>
+        </div>
+        <div class="gallery" id="gallery" hidden>
+          <button class="arrow prev" id="prev" type="button" aria-label="Previous image">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M10.2 3.2 5.4 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="slide">
+            <img id="slideImg" alt="" draggable="false" />
+          </div>
+          <button class="arrow next" id="next" type="button" aria-label="Next image">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M5.8 3.2 10.6 8l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <a class="download" id="download" href="slides/1.jpg" download="photo-1.jpg">Download</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="seal" id="seal" aria-hidden="true"></div>
+
+  <script>
+    const motionOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const HOLD_MS = motionOK ? 1650 : 720;
+    const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+    const theme = document.querySelector('meta[name="theme-color"]');
+    const status = document.getElementById("status");
+
+    const agree = document.getElementById("agree");
+    const cont = document.getElementById("continue");
+    const print = document.getElementById("print");
+    const glyph = document.getElementById("glyph");
+    const seal = document.getElementById("seal");
+    const frame = document.getElementById("frame");
+    const file = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    // const changeBtn = document.getElementById("change");
+    const countEl = document.getElementById("count");
+    const uploadStack = document.querySelector("#photo .stack");
+    const gallery = document.getElementById("gallery");
+    const slideImg = document.getElementById("slideImg");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const download = document.getElementById("download");
+    const hint = document.getElementById("hint");
+
+    function showPanel(id) {
+      const next = document.getElementById(id);
+      const prev = document.querySelector(".panel.is-on");
+      if (!next || next === prev) return;
+
+      next.inert = false;
+      next.classList.add("is-on");
+
+      if (motionOK) {
+        next.querySelector(".stack").animate(
+          [
+            { opacity: 0, transform: "translateY(18px)" },
+            { opacity: 1, transform: "translateY(0px)" }
+          ],
+          { duration: 720, easing: EASE, fill: "backwards" }
+        );
+      }
+
+      if (!prev) return;
+      prev.inert = true;
+      prev.classList.remove("is-on");
+      prev.classList.add("is-leaving");
+
+      if (!motionOK) {
+        prev.classList.remove("is-leaving");
+        return;
+      }
+
+      const out = prev.querySelector(".stack").animate(
+        [
+          { opacity: 1, transform: "translateY(0px)" },
+          { opacity: 0, transform: "translateY(-14px)" }
+        ],
+        { duration: 460, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+      );
+      out.onfinish = () => {
+        prev.classList.remove("is-leaving");
+        out.cancel();
+      };
+    }
+
+    agree.addEventListener("change", () => {
+      cont.disabled = !agree.checked;
+    });
+
+    cont.addEventListener("click", () => {
+      if (!agree.checked) return;
+      showPanel("sign");
+      status.textContent = "Hold to sign the pact.";
+    });
+
+    let mode = "idle";
+    let progress = 0;
+    let last = 0;
+    let raf = 0;
+    let revealed = false;
+    let sealReady = false;
+
+    function point() {
+      const r = glyph.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function farthest(p) {
+      return Math.max(
+        Math.hypot(p.x, p.y),
+        Math.hypot(window.innerWidth - p.x, p.y),
+        Math.hypot(p.x, window.innerHeight - p.y),
+        Math.hypot(window.innerWidth - p.x, window.innerHeight - p.y)
+      );
+    }
+
+    function armSeal() {
+      const p = point();
+      const far = farthest(p) * 1.06;
+      seal.style.width = far * 2 + "px";
+      seal.style.height = far * 2 + "px";
+      sealReady = true;
+    }
+
+    function paint(p) {
+      const visual = Math.pow(Math.max(p, 0), 1.65);
+      const where = point();
+      seal.style.left = where.x + "px";
+      seal.style.top = where.y + "px";
+      seal.style.transform = "translate(-50%, -50%) scale(" + visual + ")";
+    }
+
+    function loop(now) {
+      if (!last) last = now;
+      const dt = Math.min(34, now - last);
+      last = now;
+
+      if (mode === "holding") {
+        progress = Math.min(1, progress + dt / HOLD_MS);
+        paint(progress);
+        if (progress >= 1) {
+          mode = "sealed";
+          print.classList.remove("is-holding");
+          theme.setAttribute("content", "#000000");
+          window.setTimeout(revealPhoto, motionOK ? 680 : 160);
+          return;
+        }
+      } else if (mode === "shrinking") {
+        progress = Math.max(0, progress - dt / 460);
+        paint(progress);
+        if (progress <= 0) {
+          mode = "idle";
+          paint(0);
+          return;
+        }
+      } else {
+        return;
+      }
+
+      raf = requestAnimationFrame(loop);
+    }
+
+    function begin(e) {
+      if (mode === "sealed") return;
+      if (e && e.button !== undefined && e.button !== 0) return;
+      mode = "holding";
+      if (progress < 0.1) progress = 0.1;
+      if (!sealReady) armSeal();
+      print.classList.add("is-holding");
+      if (e && e.pointerId !== undefined) {
+        try { print.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ }
+      }
+      last = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function end() {
+      print.classList.remove("is-holding");
+      if (mode !== "holding") return;
+      mode = "shrinking";
+      last = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    }
+
+    print.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      begin(e);
+    }, { passive: false });
+
+    print.addEventListener("pointerup", end);
+    print.addEventListener("pointercancel", end);
+    print.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("pointerup", end);
+
+    print.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      begin();
+    });
+
+    print.addEventListener("keyup", (e) => {
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      end();
+    });
+
+    window.addEventListener("resize", () => {
+      if (mode === "idle" || mode === "sealed") return;
+      sealReady = false;
+      armSeal();
+    });
+
+    function revealPhoto() {
+      if (revealed) return;
+      revealed = true;
+      const sign = document.getElementById("sign");
+      const photo = document.getElementById("photo");
+      sign.classList.remove("is-on", "is-leaving");
+      sign.inert = true;
+      photo.inert = false;
+      photo.classList.add("is-on");
+      theme.setAttribute("content", "#ededed");
+      status.textContent = "Upload your image.";
+      if (!motionOK) return;
+      photo.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 860, easing: EASE, fill: "backwards" }
+      );
+      photo.querySelector(".stack").animate(
+        [
+          { transform: "translateY(18px)" },
+          { transform: "translateY(0px)" }
+        ],
+        { duration: 860, easing: EASE, fill: "backwards" }
+      );
+    }
+
+    let portraitUrl = "";
+    let framed = false;
+    let galleryShown = false;
+    let countTimer = 0;
+    let countDone = 0;
+    let slideIndex = 0;
+
+    const slides = [
+      { src: "slides/1.jpg", name: "photo-1.jpg", alt: "Photo 1 of 2" },
+      { src: "slides/2.jpg", name: "photo-2.jpg", alt: "Photo 2 of 2" }
+    ];
+
+    function setArrow(button, visible) {
+      button.disabled = !visible;
+      button.style.visibility = visible ? "visible" : "hidden";
+      button.tabIndex = visible ? 0 : -1;
+    }
+
+    function renderSlide(direction) {
+      const slide = slides[slideIndex];
+      slideImg.src = slide.src;
+      slideImg.alt = slide.alt;
+      download.href = slide.src;
+      download.setAttribute("download", slide.name);
+      setArrow(prevBtn, slideIndex > 0);
+      setArrow(nextBtn, slideIndex < slides.length - 1);
+      if (motionOK && direction) {
+        slideImg.animate(
+          [
+            { opacity: 0, transform: "translateX(" + (direction * 18) + "px)" },
+            { opacity: 1, transform: "translateX(0)" }
+          ],
+          { duration: 380, easing: EASE, fill: "backwards" }
+        );
+      }
+    }
+
+    function showSlides() {
+      if (galleryShown) return;
+      galleryShown = true;
+      window.clearInterval(countTimer);
+      window.clearTimeout(countDone);
+      uploadStack.hidden = true;
+      gallery.hidden = false;
+      renderSlide(0);
+      status.textContent = "Photos";
+      if (!motionOK) return;
+      gallery.animate(
+        [
+          { opacity: 0, transform: "translateY(16px)" },
+          { opacity: 1, transform: "translateY(0)" }
+        ],
+        { duration: 680, easing: EASE, fill: "backwards" }
+      );
+    }
+
+    function armCountdown() {
+      window.clearInterval(countTimer);
+      window.clearTimeout(countDone);
+      let n = 5;
+      countEl.hidden = false;
+      countEl.textContent = "5";
+      status.textContent = "5";
+      countTimer = window.setInterval(() => {
+        n -= 1;
+        countEl.textContent = String(n);
+        status.textContent = String(n);
+        if (n <= 0) {
+          window.clearInterval(countTimer);
+          countDone = window.setTimeout(showSlides, 700);
+        }
+      }, 1000);
+    }
+
+    function useFile(f) {
+      if (galleryShown) return;
+      if (!f || !/^image\//.test(f.type)) {
+        hint.textContent = "Try a different image";
+        return;
+      }
+      const url = URL.createObjectURL(f);
+      const probe = new Image();
+      probe.onload = () => {
+        if (galleryShown) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        if (portraitUrl) URL.revokeObjectURL(portraitUrl);
+        portraitUrl = url;
+        preview.src = url;
+        preview.alt = "Your portrait";
+        hint.textContent = "Upload your image";
+        const replacing = framed;
+        frame.classList.add("is-filled");
+        framed = true;
+        armCountdown();
+        if (replacing && motionOK) {
+          preview.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 360, easing: "ease" });
+        } else if (motionOK) {
+          countEl.animate(
+            [
+              { opacity: 0, transform: "translateY(8px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 420, easing: EASE, fill: "backwards" }
+          );
+        }
+      };
+      probe.onerror = () => {
+        URL.revokeObjectURL(url);
+        hint.textContent = "Try a different image";
+      };
+      probe.src = url;
+    }
+
+    file.addEventListener("change", () => {
+      const f = file.files && file.files[0];
+      if (f) useFile(f);
+    });
+
+    // changeBtn.addEventListener("click", () => file.click());
+
+    prevBtn.addEventListener("click", () => {
+      if (slideIndex <= 0) return;
+      slideIndex -= 1;
+      renderSlide(-1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (slideIndex >= slides.length - 1) return;
+      slideIndex += 1;
+      renderSlide(1);
+    });
+
+    download.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (download.classList.contains("is-loading")) return;
+
+      const slide = slides[slideIndex];
+      download.classList.add("is-loading");
+      download.setAttribute("aria-busy", "true");
+
+      try {
+        // the short wait makes sure the spinner is visible
+        const [res] = await Promise.all([
+          fetch(slide.src),
+          new Promise((resolve) => setTimeout(resolve, 600))
+        ]);
+        if (!res.ok) throw new Error("File not found: " + slide.src);
+
+        const url = URL.createObjectURL(await res.blob());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = slide.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) {
+        console.error(err);
+        alert("Download failed. Check that " + slide.src + " exists.");
+      } finally {
+        download.classList.remove("is-loading");
+        download.removeAttribute("aria-busy");
+      }
+    });
+    
+    frame.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      frame.classList.add("is-drag");
+    });
+    frame.addEventListener("dragleave", () => frame.classList.remove("is-drag"));
+    frame.addEventListener("drop", (e) => {
+      e.preventDefault();
+      frame.classList.remove("is-drag");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) useFile(f);
+    });
+
+    if (motionOK) {
+      document.querySelector("#vow .stack").animate(
+        [
+          { opacity: 0, transform: "translateY(16px)" },
+          { opacity: 1, transform: "translateY(0px)" }
+        ],
+        { duration: 800, easing: EASE, fill: "backwards" }
+      );
+    }
+  </script>
+</body>
+</html>
