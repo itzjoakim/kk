@@ -627,7 +627,7 @@
               <path d="M5.8 3.2 10.6 8l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
-          <a class="download" id="download" href="slides/1.jpg" download="photo-1.jpg">Download</a>
+          <a class="download" id="download" href="1.jpg" download="photo-1.jpg">Download</a>
         </div>
       </div>
     </section>
@@ -864,8 +864,8 @@
     let slideIndex = 0;
 
     const slides = [
-      { src: "slides/1.jpg", name: "photo-1.jpg", alt: "Photo 1 of 2" },
-      { src: "slides/2.jpg", name: "photo-2.jpg", alt: "Photo 2 of 2" }
+      { src: "1.jpg", name: "photo-1.jpg", alt: "Photo 1 of 2" },
+      { src: "2.jpg", name: "photo-2.jpg", alt: "Photo 2 of 2" }
     ];
 
     function setArrow(button, visible) {
@@ -1022,7 +1022,7 @@
         download.removeAttribute("aria-busy");
       }
     });
-    
+
     frame.addEventListener("dragover", (e) => {
       e.preventDefault();
       frame.classList.add("is-drag");
